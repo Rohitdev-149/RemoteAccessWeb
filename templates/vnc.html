@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Remote Desktop</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; overflow: hidden; }
+    .topbar {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: system-ui, sans-serif;
+    }
+    .topbar span { color: #8b949e; font-size: 13px; }
+    .topbar a { color: #f85149; font-size: 13px; text-decoration: none; }
+    iframe {
+      width: 100vw;
+      height: calc(100vh - 37px);
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>Remote Desktop — Connected</span>
+    <a href="/logout">Disconnect</a>
+  </div>
+  <iframe
+    src="http://{{ host }}:{{ port }}/vnc.html?host={{ host }}&port={{ port }}&autoconnect=true&resize=scale"
+    allowfullscreen>
+  </iframe>
+</body>
+</html>
