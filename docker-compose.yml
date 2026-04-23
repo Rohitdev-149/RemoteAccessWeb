@@ -1,0 +1,19 @@
+services:
+  browser-lab:
+    image: threat-sandbox:latest
+    build:
+      context: .
+      dockerfile: sandbox/Dockerfile
+    container_name: tightvnc-browser-lab
+    ports:
+      - "6080:6080"
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      TARGET_URL: "https://example.com"
+      DISPLAY_WIDTH: "1440"
+      DISPLAY_HEIGHT: "900"
+      DISPLAY_DEPTH: "24"
+    volumes:
+      - ./data:/data
+    shm_size: "2gb"

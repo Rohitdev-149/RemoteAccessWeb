@@ -1,0 +1,9 @@
+.git
+.gitignore
+__pycache__/
+*.pyc
+data/*
+!data/.gitkeep
+!data/flows/.gitkeep
+!data/labels/.gitkeep
+!data/mitmproxy/.gitkeep

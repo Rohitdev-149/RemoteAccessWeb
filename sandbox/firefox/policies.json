@@ -1,0 +1,15 @@
+{
+  "policies": {
+    "Certificates": {
+      "Install": [
+        "/usr/local/share/mitmproxy/mitmproxy-ca-cert.pem"
+      ]
+    },
+    "DNSOverHTTPS": {
+      "Enabled": false,
+      "Locked": true
+    },
+    "DisableAppUpdate": true,
+    "DontCheckDefaultBrowser": true
+  }
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+
+data/flows/*
+data/labels/*
+data/mitmproxy/*
+data/sessions/*
+
+!data/.gitkeep
+!data/flows/.gitkeep
+!data/labels/.gitkeep
+!data/mitmproxy/.gitkeep
+!data/sessions/.gitkeep

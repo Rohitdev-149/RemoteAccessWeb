@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threat Intelligence Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1110;
+      --panel: rgba(13, 28, 25, 0.92);
+      --panel-strong: #10231f;
+      --line: #24463f;
+      --text: #e8f4ef;
+      --muted: #8fb0a5;
+      --green: #36e49b;
+      --amber: #f2b84b;
+      --red: #ff6464;
+      --blue: #5fb3ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at 14% 8%, rgba(54, 228, 155, 0.2), transparent 28%),
+        radial-gradient(circle at 84% 18%, rgba(95, 179, 255, 0.16), transparent 25%),
+        linear-gradient(135deg, #07100f 0%, #101914 48%, #07100f 100%);
+    }
+
+    .shell {
+      display: grid;
+      gap: 18px;
+      padding: 24px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+
+    .intro {
+      padding: 30px;
+      position: relative;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font: 700 12px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(34px, 6vw, 74px);
+      line-height: 0.93;
+      margin: 18px 0;
+      max-width: 760px;
+    }
+
+    .intro p {
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.6;
+      max-width: 760px;
+    }
+
+    .launch {
+      padding: 24px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: var(--text);
+      background: #07100f;
+      outline: none;
+      font-size: 15px;
+    }
+
+    button, .link-button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      color: #06100d;
+      background: var(--green);
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button.secondary {
+      background: #1a332d;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    button.danger {
+      background: var(--red);
+      color: #180303;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .status {
+      min-height: 22px;
+      margin-top: 12px;
+      color: var(--amber);
+      font: 13px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .panel-title {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .sessions {
+      max-height: 680px;
+      overflow: auto;
+    }
+
+    .session-item {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(36, 70, 63, 0.65);
+      cursor: pointer;
+    }
+
+    .session-item:hover, .session-item.active {
+      background: rgba(54, 228, 155, 0.08);
+    }
+
+    .session-url {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .meta {
+      color: var(--muted);
+      font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+      margin-top: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font: 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: var(--muted);
+    }
+
+    .pill.active { color: var(--green); border-color: rgba(54, 228, 155, 0.6); }
+    .pill.complete { color: var(--blue); border-color: rgba(95, 179, 255, 0.6); }
+    .pill.down { color: var(--red); border-color: rgba(255, 100, 100, 0.7); }
+    .pill.up { color: var(--green); border-color: rgba(54, 228, 155, 0.7); }
+
+    .workspace {
+      display: grid;
+      gap: 18px;
+    }
+
+    .viewer {
+      height: 520px;
+      background: #020504;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .empty {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      padding: 30px;
+      text-align: center;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .visuals {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .metric {
+      border: 1px solid rgba(36, 70, 63, 0.7);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(7, 16, 15, 0.55);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .bars {
+      padding: 0 20px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr) 52px;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+      font: 12px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(143, 176, 165, 0.16);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+    }
+
+    .report-box {
+      white-space: pre-wrap;
+      max-height: 280px;
+      overflow: auto;
+      margin: 0;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: rgba(7, 16, 15, 0.45);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 460px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(36, 70, 63, 0.55);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--green);
+      background: rgba(16, 35, 31, 0.95);
+      position: sticky;
+      top: 0;
+    }
+
+    td.url {
+      max-width: 340px;
+      word-break: break-all;
+    }
+
+    @media (max-width: 980px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .visuals { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 1fr; }
+      .viewer { height: 420px; }
+      .shell { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="card intro">
+        <div class="eyebrow">Bidirectional Threat Intelligence</div>
+        <h1>Remote browse. Observe behavior. Generate training data.</h1>
+        <p>Launch an isolated Firefox sandbox, capture HTTPS traffic through mitmproxy, end the session, and convert observed behavior into labeled JSONL records with 120 features.</p>
+      </div>
+
+      <form class="card launch" id="launchForm">
+        <label for="urlInput">Suspicious URL</label>
+        <input id="urlInput" name="url" placeholder="https://example.com" autocomplete="off" required>
+        <div class="actions">
+          <button type="submit">Start Session</button>
+          <button type="button" class="secondary" id="refreshBtn">Refresh</button>
+          <a class="link-button secondary" href="/logout">Logout</a>
+        </div>
+        <div class="status" id="healthText">Checking Docker health...</div>
+        <div class="status" id="statusText"></div>
+      </form>
+    </section>
+
+    <section class="grid">
+      <aside class="card">
+        <div class="panel-title">
+          <h2>Sessions</h2>
+          <span class="pill" id="sessionCount">0 total</span>
+        </div>
+        <div class="sessions" id="sessions"></div>
+      </aside>
+
+      <section class="workspace">
+        <div class="card viewer" id="viewer">
+          <div class="empty">Start or select an active session to view noVNC here.</div>
+        </div>
+
+        <div class="card">
+          <div class="panel-title">
+            <h2>Behavior Labels</h2>
+            <div class="actions" style="margin:0">
+              <button type="button" class="danger" id="endBtn" disabled>End Session</button>
+              <button type="button" class="secondary" id="loadRecordsBtn" disabled>Load Results</button>
+              <button type="button" class="secondary" id="loadReportBtn" disabled>Load Report</button>
+            </div>
+          </div>
+          <div class="summary" id="summary"></div>
+          <div class="visuals" id="visuals"></div>
+          <div class="bars" id="labelBars"></div>
+          <pre class="report-box" id="reportBox">No human-readable report loaded yet.</pre>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Label</th>
+                  <th>Severity</th>
+                  <th>Confidence</th>
+                  <th>Status</th>
+                  <th>Method</th>
+                  <th>URL</th>
+                  <th>Evidence</th>
+                  <th>Human Summary</th>
+                  <th>Features</th>
+                </tr>
+              </thead>
+              <tbody id="records">
+                <tr><td colspan="9">No records loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    let sessions = [];
+    let selectedSessionId = null;
+
+    const statusText = document.getElementById('statusText');
+    const sessionsEl = document.getElementById('sessions');
+    const sessionCountEl = document.getElementById('sessionCount');
+    const viewerEl = document.getElementById('viewer');
+    const summaryEl = document.getElementById('summary');
+    const visualsEl = document.getElementById('visuals');
+    const labelBarsEl = document.getElementById('labelBars');
+    const recordsEl = document.getElementById('records');
+    const reportBox = document.getElementById('reportBox');
+    const healthText = document.getElementById('healthText');
+    const endBtn = document.getElementById('endBtn');
+    const loadRecordsBtn = document.getElementById('loadRecordsBtn');
+    const loadReportBtn = document.getElementById('loadReportBtn');
+
+    function setStatus(message) {
+      statusText.textContent = message || '';
+    }
+
+    async function refreshHealth() {
+      try {
+        const response = await fetch('/api/health');
+        const data = await response.json();
+        const dockerState = data.docker || {};
+        healthText.innerHTML = `<span class="pill ${dockerState.available ? 'up' : 'down'}">${dockerState.available ? 'Docker ready' : 'Docker down'}</span> ${escapeHtml(dockerState.message || '')}`;
+      } catch (error) {
+        healthText.innerHTML = '<span class="pill down">Health check failed</span>';
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      }[char]));
+    }
+
+    function selectedSession() {
+      return sessions.find(item => item.session_id === selectedSessionId);
+    }
+
+    function renderSessions() {
+      sessionCountEl.textContent = `${sessions.length} total`;
+      sessionsEl.innerHTML = sessions.map(item => `
+        <div class="session-item ${item.session_id === selectedSessionId ? 'active' : ''}" data-session-id="${escapeHtml(item.session_id)}">
+          <div class="session-url">${escapeHtml(item.url || '(blank target)')}</div>
+          <div class="meta">${escapeHtml(item.session_id)} - ${escapeHtml(item.start_time || '')}</div>
+          <div class="meta">
+            <span class="pill ${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+            ${item.results ? `<span class="pill">${escapeHtml(item.results.labeled_count || 0)} labels</span>` : ''}
+          </div>
+        </div>
+      `).join('') || '<div class="empty">No sessions yet.</div>';
+
+      document.querySelectorAll('.session-item').forEach(item => {
+        item.addEventListener('click', () => selectSession(item.dataset.sessionId));
+      });
+    }
+
+    function renderViewer(item) {
+      if (item && item.status === 'active' && item.novnc_url) {
+        viewerEl.innerHTML = `<iframe src="${escapeHtml(item.novnc_url)}" allowfullscreen></iframe>`;
+      } else {
+        viewerEl.innerHTML = '<div class="empty">No active noVNC viewer selected.</div>';
+      }
+    }
+
+    function renderSummary(item) {
+      if (!item) {
+        summaryEl.innerHTML = '<span class="pill">Select a session</span>';
+        return;
+      }
+
+      const labels = Object.entries(item.label_counts || {});
+      summaryEl.innerHTML = `
+        <span class="pill">Session ${escapeHtml(item.session_id)}</span>
+        <span class="pill ${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+        ${item.results ? `<span class="pill">${escapeHtml(item.results.labeled_count || 0)} labeled rows</span>` : ''}
+        ${labels.map(([label, count]) => `<span class="pill">${escapeHtml(label)}: ${escapeHtml(count)}</span>`).join('')}
+      `;
+    }
+
+    function renderVisuals(item) {
+      if (!item || !item.results || !item.results.summary) {
+        visualsEl.innerHTML = `
+          <div class="metric"><strong>0</strong><span>Risk score</span></div>
+          <div class="metric"><strong>0</strong><span>Observed records</span></div>
+          <div class="metric"><strong>0</strong><span>Suspicious records</span></div>
+        `;
+        labelBarsEl.innerHTML = '';
+        return;
+      }
+
+      const summary = item.results.summary;
+      visualsEl.innerHTML = `
+        <div class="metric"><strong>${escapeHtml(summary.risk_score || 0)}</strong><span>Risk score</span></div>
+        <div class="metric"><strong>${escapeHtml(summary.total_records || 0)}</strong><span>Observed records</span></div>
+        <div class="metric"><strong>${escapeHtml(summary.suspicious_count || 0)}</strong><span>Suspicious records</span></div>
+      `;
+
+      const labelCounts = Object.entries(summary.label_counts || {});
+      const max = Math.max(1, ...labelCounts.map(([, count]) => count));
+      labelBarsEl.innerHTML = labelCounts.length ? labelCounts.map(([label, count]) => `
+        <div class="bar-row">
+          <div>${escapeHtml(label)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.max(4, (count / max) * 100)}%"></div></div>
+          <div>${escapeHtml(count)}</div>
+        </div>
+      `).join('') : '<div class="meta">No label visualization available yet.</div>';
+    }
+
+    function renderRecords(records) {
+      if (!records.length) {
+        recordsEl.innerHTML = '<tr><td colspan="9">No labeled records available yet.</td></tr>';
+        return;
+      }
+
+      recordsEl.innerHTML = records.map(record => `
+        <tr>
+          <td>${escapeHtml(record.gold_label)}</td>
+          <td>${escapeHtml(record.severity)}</td>
+          <td>${escapeHtml(record.confidence)}</td>
+          <td>${escapeHtml(record.status_code)}</td>
+          <td>${escapeHtml(record.method)}</td>
+          <td class="url">${escapeHtml(record.url)}</td>
+          <td>${escapeHtml((record.evidence || []).join('; '))}</td>
+          <td>${escapeHtml(record.human_summary)}</td>
+          <td>${escapeHtml(Object.keys(record.features || {}).length)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function refreshSessions() {
+      const response = await fetch('/api/sessions');
+      const data = await response.json();
+      sessions = data.sessions || [];
+      if (!selectedSessionId && sessions.length) {
+        selectedSessionId = sessions[0].session_id;
+      }
+      renderSessions();
+      const item = selectedSession();
+      renderViewer(item);
+      renderSummary(item);
+      renderVisuals(item);
+      endBtn.disabled = !item || item.status !== 'active';
+      loadRecordsBtn.disabled = !item || item.status !== 'complete';
+      loadReportBtn.disabled = !item || item.status !== 'complete';
+    }
+
+    async function selectSession(sessionId) {
+      selectedSessionId = sessionId;
+      renderSessions();
+      const item = selectedSession();
+      renderViewer(item);
+      renderSummary(item);
+      renderVisuals(item);
+      endBtn.disabled = !item || item.status !== 'active';
+      loadRecordsBtn.disabled = !item || item.status !== 'complete';
+      loadReportBtn.disabled = !item || item.status !== 'complete';
+      renderRecords([]);
+      reportBox.textContent = 'No human-readable report loaded yet.';
+    }
+
+    async function loadRecords() {
+      const item = selectedSession();
+      if (!item) return;
+
+      setStatus('Loading labeled records...');
+      const response = await fetch(`/api/session/${item.session_id}/records?limit=100`);
+      const data = await response.json();
+      renderRecords(data.records || []);
+      setStatus('');
+    }
+
+    async function loadReport() {
+      const item = selectedSession();
+      if (!item) return;
+
+      setStatus('Loading human-readable report...');
+      const response = await fetch(`/api/session/${item.session_id}/report`);
+      const data = await response.json();
+      reportBox.textContent = data.report || 'No report available.';
+      setStatus('');
+    }
+
+    document.getElementById('launchForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) return;
+
+      setStatus('Starting isolated browser session...');
+      const response = await fetch('/session/start', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({url})
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setStatus(data.error || 'Failed to start session.');
+        return;
+      }
+
+      selectedSessionId = data.session_id;
+      setStatus(`Session ${data.session_id} started.`);
+      await refreshSessions();
+    });
+
+    endBtn.addEventListener('click', async () => {
+      const item = selectedSession();
+      if (!item) return;
+
+      setStatus(`Ending session ${item.session_id} and labeling flows...`);
+      const response = await fetch('/session/end', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({session_id: item.session_id})
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setStatus(data.error || 'Failed to end session.');
+        return;
+      }
+
+      setStatus(`Session ended. ${data.results.labeled_count || 0} records labeled.`);
+      await refreshSessions();
+      await loadRecords();
+      await loadReport();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', refreshSessions);
+    loadRecordsBtn.addEventListener('click', loadRecords);
+    loadReportBtn.addEventListener('click', loadReport);
+
+    refreshSessions();
+    refreshHealth();
+    setInterval(refreshSessions, 10000);
+    setInterval(refreshHealth, 15000);
+  </script>
+</body>
+</html>
